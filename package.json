@@ -1,0 +1,40 @@
+{
+  "name": "linzer-examples-ffapp-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hardened Electron 35 + Vite + React 19 desktop client for Linzer Hub",
+  "main": "./out/main/index.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@ffapp/api-client": "file:../linzer-examples-ffapp-shared/packages/api-client",
+    "@ffapp/contracts": "file:../linzer-examples-ffapp-shared/packages/contracts",
+    "@ffapp/core": "file:../linzer-examples-ffapp-shared/packages/core",
+    "@ffapp/tokens": "file:../linzer-examples-ffapp-shared/packages/tokens",
+    "@ffapp/ui-web": "file:../linzer-examples-ffapp-shared/packages/ui-web",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.0.0",
+    "electron-vite": "^3.0.0",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.8"
+  }
+}
