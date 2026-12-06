@@ -9,7 +9,7 @@ const scopedLocalStorage = new Map<string, string>();
 function registerIpcHandlers() {
   ipcMain.handle('app:getInfo', () => ({
     name: app.getName(),
-    version: app.getVersion() || '0.2.0',
+    version: app.getVersion() || '0.3.0',
     platform: process.platform,
   }));
 

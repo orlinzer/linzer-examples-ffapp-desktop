@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { createFfappClient } from '@ffapp/api-client';
-import type { ReadinessResponse, SystemMetaResponse } from '@ffapp/contracts';
+import type { ReadinessResponse, SystemMetaResponse, UserProfile } from '@ffapp/contracts';
 import type { SupportedLocale } from '@ffapp/core';
-import { AuthAccountPanel, SystemStatusDashboard } from '@ffapp/ui-web';
+import { AuthAccountPanel, SystemStatusDashboard, WorkspaceHubPanel } from '@ffapp/ui-web';
 import type { FfappDesktopApi } from '../../preload';
 
 type DesktopBridgeWindow = Window & { ffappDesktop?: FfappDesktopApi };
@@ -13,6 +13,8 @@ export function App() {
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [locale, setLocale] = React.useState<SupportedLocale>('en');
   const [theme, setTheme] = React.useState<'light' | 'dark'>('light');
+  const [authUser, setAuthUser] = React.useState<UserProfile | null>(null);
+  const [accessToken, setAccessToken] = React.useState<string | null>(null);
 
   const apiBaseUrl =
     (import.meta as unknown as { env?: Record<string, string> }).env?.['VITE_API_BASE_URL'] ||
@@ -57,6 +59,20 @@ export function App() {
     await getBridge()?.storage?.purgeAll();
   }, []);
 
+  const handleSelectLocalFile = React.useCallback(async () => {
+    const paths = await getBridge()?.dialog?.openFiles(['jpg', 'jpeg', 'png', 'pdf', 'txt'], false);
+    if (!paths || paths.length === 0) return null;
+    await getBridge()?.notify?.show({ title: 'Linzer Hub', body: `Selected file: ${paths[0]}` });
+    return null;
+  }, []);
+
+  const handleSaveLocalFile = React.useCallback(async (filename: string, _bytes: Uint8Array) => {
+    const dest = await getBridge()?.dialog?.saveFile(filename);
+    if (dest) {
+      await getBridge()?.notify?.show({ title: 'PDF Export Ready', body: `Target path chosen: ${dest}` });
+    }
+  }, []);
+
   return (
     <SystemStatusDashboard
       meta={meta}
@@ -78,6 +94,19 @@ export function App() {
         onLoadToken={handleLoadToken}
         onSaveToken={handleSaveToken}
         onPurgeLocalData={handlePurge}
+        onAuthChanged={(u, token) => {
+          setAuthUser(u);
+          setAccessToken(token);
+        }}
+      />
+      <WorkspaceHubPanel
+        apiBaseUrl={apiBaseUrl}
+        mode="bearer"
+        locale={locale}
+        user={authUser}
+        accessToken={accessToken}
+        onSelectLocalFile={handleSelectLocalFile}
+        onSaveLocalFile={handleSaveLocalFile}
       />
     </SystemStatusDashboard>
   );
