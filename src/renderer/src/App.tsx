@@ -9,6 +9,7 @@ import {
   ComplianceSupportPanel,
   LegalReacceptanceGate,
   NotificationCenterPanel,
+  RtcRoomsPanel,
   SystemStatusDashboard,
   WorkspaceHubPanel,
 } from '@ffapp/ui-web';
@@ -132,6 +133,13 @@ export function App() {
         onSaveLocalFile={handleSaveLocalFile}
       />
       <AiAssistantPanel
+        apiBaseUrl={apiBaseUrl}
+        mode="bearer"
+        locale={locale}
+        user={authUser}
+        accessToken={accessToken}
+      />
+      <RtcRoomsPanel
         apiBaseUrl={apiBaseUrl}
         mode="bearer"
         locale={locale}
