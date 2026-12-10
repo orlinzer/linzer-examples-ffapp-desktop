@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   buildLockedWebPreferences,
@@ -6,6 +7,12 @@ import {
   isAllowedNavigationUrl,
   LOCKED_WEB_PREFERENCES_INVARIANTS,
 } from '../src/main/security';
+import {
+  evaluateUpdateAvailability,
+  isUpdateNewer,
+  sanitizeCustomProtocolUrl,
+  verifySignedUpdateManifest,
+} from '../src/main/updater';
 import {
   ALLOWED_IPC_CHANNELS,
   AuthSetTokenSchema,
@@ -43,5 +50,27 @@ describe('Electron Desktop NFR-SEC-017 Security Hardening', () => {
     expect(StorageKeySchema.parse({ key: 'cached_items_v1' }).key).toBe('cached_items_v1');
     expect(() => AuthSetTokenSchema.parse({ key: 'admin_secret', value: 'x' })).toThrow();
     expect(() => NotifyShowSchema.parse({ title: 'Hi', body: 'Ready', deepLink: 'http://bad' })).toThrow();
+  });
+
+  it('verifies Ed25519 signed desktop update manifests and sanitizes custom linzerhub:// links (FR-SUP-009, FR-COMP-008)', () => {
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+    const pubPem = publicKey.export({ format: 'pem', type: 'spki' }).toString();
+    const unsigned = {
+      version: '1.2.1',
+      release_date: '2026-12-10T22:00:00.000Z',
+      sha256: 'a'.repeat(64),
+      download_url: 'https://releases.linzerhub.local/linzer-hub-1.2.1.AppImage',
+      notes: 'Signed Stage 8 maintenance update',
+    };
+    const sig = crypto.sign(null, Buffer.from(JSON.stringify(unsigned), 'utf8'), privateKey).toString('base64url');
+    const manifest = { ...unsigned, signature_ed25519: sig };
+
+    expect(verifySignedUpdateManifest(manifest, pubPem).valid).toBe(true);
+    expect(verifySignedUpdateManifest({ ...manifest, version: '9.9.9' }, pubPem).valid).toBe(false);
+    expect(isUpdateNewer('1.2.0', '1.2.1')).toBe(true);
+    expect(evaluateUpdateAvailability({ currentVersion: '1.2.0', manifest, publicKeyPem: pubPem }).available).toBe(true);
+
+    expect(sanitizeCustomProtocolUrl('linzerhub://items/401?ref=attr_123')).toBe('/items/401?ref=attr_123');
+    expect(sanitizeCustomProtocolUrl('javascript:alert(1)')).toBeNull();
   });
 });

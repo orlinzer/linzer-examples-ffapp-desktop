@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { app, BrowserWindow, dialog, ipcMain, Notification, safeStorage } from 'electron';
 import { AuthSetTokenSchema, NotifyShowSchema, StorageKeySchema, StorageSetSchema } from '../preload/channels';
+import { evaluateUpdateAvailability, sanitizeCustomProtocolUrl } from './updater';
 import { createHardenedWindow } from './window';
 
 const tokenVault = new Map<string, string | Buffer>();
@@ -9,7 +10,7 @@ const scopedLocalStorage = new Map<string, string>();
 function registerIpcHandlers() {
   ipcMain.handle('app:getInfo', () => ({
     name: app.getName(),
-    version: app.getVersion() || '0.3.0',
+    version: app.getVersion() || '1.2.0',
     platform: process.platform,
   }));
 
@@ -65,14 +66,30 @@ function registerIpcHandlers() {
       new Notification({ title: parsed.title, body: parsed.body }).show();
     }
   });
-  ipcMain.handle('updater:check', () => ({ available: false }));
+  ipcMain.handle('updater:check', () =>
+    evaluateUpdateAvailability({
+      currentVersion: app.getVersion() || '1.2.0',
+      manifest: null,
+    }),
+  );
   ipcMain.handle('updater:install', () => undefined);
 }
 
 void app.whenReady().then(() => {
+  if (typeof app.setAsDefaultProtocolClient === 'function') {
+    app.setAsDefaultProtocolClient('linzerhub');
+  }
   registerIpcHandlers();
   const rendererUrl = process.env['ELECTRON_RENDERER_URL'];
   const win = createHardenedWindow(rendererUrl);
+
+  app.on('open-url', (event, rawUrl) => {
+    event.preventDefault();
+    const safePath = sanitizeCustomProtocolUrl(rawUrl);
+    if (safePath) {
+      win.webContents.send('deeplink:onOpen', safePath);
+    }
+  });
 
   if (rendererUrl) {
     void win.loadURL(rendererUrl);

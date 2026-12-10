@@ -7,6 +7,7 @@ import {
   AuthAccountPanel,
   BillingMonetizationPanel,
   ComplianceSupportPanel,
+  DomainExtensionsPanel,
   LegalReacceptanceGate,
   NotificationCenterPanel,
   RtcRoomsPanel,
@@ -145,6 +146,21 @@ export function App() {
         locale={locale}
         user={authUser}
         accessToken={accessToken}
+      />
+      <DomainExtensionsPanel
+        apiBaseUrl={apiBaseUrl}
+        mode="bearer"
+        locale={locale}
+        user={authUser}
+        accessToken={accessToken}
+        onCheckDesktopUpdate={async () => {
+          const desktopApi = (window as DesktopBridgeWindow).ffappDesktop;
+          if (!desktopApi) return 'Desktop IPC bridge unavailable.';
+          const res = await desktopApi.updater.check();
+          return res.available
+            ? `Signed update ${res.version} available.`
+            : 'Desktop client is on the latest signed build.';
+        }}
       />
       <BillingMonetizationPanel
         apiBaseUrl={apiBaseUrl}
