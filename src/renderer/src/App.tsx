@@ -3,6 +3,7 @@ import { createFfappClient } from '@ffapp/api-client';
 import type { ReadinessResponse, SystemMetaResponse, UserProfile } from '@ffapp/contracts';
 import type { SupportedLocale } from '@ffapp/core';
 import {
+  AiAssistantPanel,
   AuthAccountPanel,
   BillingMonetizationPanel,
   ComplianceSupportPanel,
@@ -129,6 +130,13 @@ export function App() {
         accessToken={accessToken}
         onSelectLocalFile={handleSelectLocalFile}
         onSaveLocalFile={handleSaveLocalFile}
+      />
+      <AiAssistantPanel
+        apiBaseUrl={apiBaseUrl}
+        mode="bearer"
+        locale={locale}
+        user={authUser}
+        accessToken={accessToken}
       />
       <BillingMonetizationPanel
         apiBaseUrl={apiBaseUrl}
