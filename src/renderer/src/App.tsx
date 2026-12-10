@@ -4,6 +4,7 @@ import type { ReadinessResponse, SystemMetaResponse, UserProfile } from '@ffapp/
 import type { SupportedLocale } from '@ffapp/core';
 import {
   AuthAccountPanel,
+  BillingMonetizationPanel,
   ComplianceSupportPanel,
   LegalReacceptanceGate,
   NotificationCenterPanel,
@@ -128,6 +129,13 @@ export function App() {
         accessToken={accessToken}
         onSelectLocalFile={handleSelectLocalFile}
         onSaveLocalFile={handleSaveLocalFile}
+      />
+      <BillingMonetizationPanel
+        apiBaseUrl={apiBaseUrl}
+        mode="bearer"
+        locale={locale}
+        user={authUser}
+        accessToken={accessToken}
       />
       <ComplianceSupportPanel
         apiBaseUrl={apiBaseUrl}
