@@ -2,7 +2,14 @@ import * as React from 'react';
 import { createFfappClient } from '@ffapp/api-client';
 import type { ReadinessResponse, SystemMetaResponse, UserProfile } from '@ffapp/contracts';
 import type { SupportedLocale } from '@ffapp/core';
-import { AuthAccountPanel, SystemStatusDashboard, WorkspaceHubPanel } from '@ffapp/ui-web';
+import {
+  AuthAccountPanel,
+  ComplianceSupportPanel,
+  LegalReacceptanceGate,
+  NotificationCenterPanel,
+  SystemStatusDashboard,
+  WorkspaceHubPanel,
+} from '@ffapp/ui-web';
 import type { FfappDesktopApi } from '../../preload';
 
 type DesktopBridgeWindow = Window & { ffappDesktop?: FfappDesktopApi };
@@ -99,6 +106,20 @@ export function App() {
           setAccessToken(token);
         }}
       />
+      <LegalReacceptanceGate
+        apiBaseUrl={apiBaseUrl}
+        mode="bearer"
+        locale={locale}
+        user={authUser}
+        accessToken={accessToken}
+      />
+      <NotificationCenterPanel
+        apiBaseUrl={apiBaseUrl}
+        mode="bearer"
+        locale={locale}
+        user={authUser}
+        accessToken={accessToken}
+      />
       <WorkspaceHubPanel
         apiBaseUrl={apiBaseUrl}
         mode="bearer"
@@ -107,6 +128,13 @@ export function App() {
         accessToken={accessToken}
         onSelectLocalFile={handleSelectLocalFile}
         onSaveLocalFile={handleSaveLocalFile}
+      />
+      <ComplianceSupportPanel
+        apiBaseUrl={apiBaseUrl}
+        mode="bearer"
+        locale={locale}
+        user={authUser}
+        accessToken={accessToken}
       />
     </SystemStatusDashboard>
   );
